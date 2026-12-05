@@ -79,8 +79,24 @@ def flatten_quali(races):
     return pd.DataFrame(rows)
 
 
+def fetch_schedule(season):
+    r = requests.get(f"{BASE}/{season}.json", params={"limit": PAGE}, timeout=30)
+    r.raise_for_status()
+    rows = [{
+        "season": int(race["season"]),
+        "round": int(race["round"]),
+        "race": race["raceName"],
+        "circuit": race["Circuit"]["circuitId"],
+        "start_utc": f'{race["date"]}T{race.get("time", "12:00:00Z")}',
+        "lat": float(race["Circuit"]["Location"]["lat"]),
+        "lon": float(race["Circuit"]["Location"]["long"]),
+    } for race in r.json()["MRData"]["RaceTable"]["Races"]]
+    return pd.DataFrame(rows)
+
+
 def main():
     DATA.mkdir(exist_ok=True)
+    fetch_schedule(max(SEASONS)).to_csv(DATA / "schedule.csv", index=False)
     refresh = "--refresh" in sys.argv
     res_frames, q_frames = [], []
     for season in SEASONS:

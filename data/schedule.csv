@@ -1,0 +1,24 @@
+season,round,race,circuit,start_utc,lat,lon
+2026,1,Australian Grand Prix,albert_park,2026-03-08T04:00:00Z,-37.8497,144.968
+2026,2,Chinese Grand Prix,shanghai,2026-03-15T07:00:00Z,31.3389,121.22
+2026,3,Japanese Grand Prix,suzuka,2026-03-29T05:00:00Z,34.8431,136.541
+2026,4,Miami Grand Prix,miami,2026-05-03T20:00:00Z,25.9581,-80.2389
+2026,5,Canadian Grand Prix,villeneuve,2026-05-24T20:00:00Z,45.5,-73.5228
+2026,6,Monaco Grand Prix,monaco,2026-06-07T13:00:00Z,43.7347,7.42056
+2026,7,Barcelona Grand Prix,catalunya,2026-06-14T13:00:00Z,41.57,2.26111
+2026,8,Austrian Grand Prix,red_bull_ring,2026-06-28T13:00:00Z,47.2197,14.7647
+2026,9,British Grand Prix,silverstone,2026-07-05T14:00:00Z,52.0786,-1.01694
+2026,10,Belgian Grand Prix,spa,2026-07-19T13:00:00Z,50.4372,5.97139
+2026,11,Hungarian Grand Prix,hungaroring,2026-07-26T13:00:00Z,47.5789,19.2486
+2026,12,Dutch Grand Prix,zandvoort,2026-08-23T13:00:00Z,52.3888,4.54092
+2026,13,Italian Grand Prix,monza,2026-09-06T13:00:00Z,45.6156,9.28111
+2026,14,Spanish Grand Prix,madring,2026-09-13T13:00:00Z,40.46528,-3.61528
+2026,15,Azerbaijan Grand Prix,baku,2026-09-26T11:00:00Z,40.3725,49.8533
+2026,16,Bahrain Grand Prix in Malaysia,sepang,2026-10-04T07:00:00Z,2.76083,101.738
+2026,17,Singapore Grand Prix,marina_bay,2026-10-11T12:00:00Z,1.2914,103.864
+2026,18,United States Grand Prix,americas,2026-10-25T20:00:00Z,30.1328,-97.6411
+2026,19,Mexico City Grand Prix,rodriguez,2026-11-01T20:00:00Z,19.4042,-99.0907
+2026,20,Brazilian Grand Prix,interlagos,2026-11-08T17:00:00Z,-23.7036,-46.6997
+2026,21,Las Vegas Grand Prix,vegas,2026-11-22T04:00:00Z,36.1147,-115.173
+2026,22,Qatar Grand Prix,losail,2026-11-29T16:00:00Z,25.49,51.4542
+2026,23,Abu Dhabi Grand Prix,yas_marina,2026-12-06T13:00:00Z,24.4672,54.6031

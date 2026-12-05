@@ -1,7 +1,8 @@
-"""Predict the 2026 Qatar Grand Prix finishing order.
+"""Predict a Grand Prix finishing order (default: the next race without results).
 
 Usage:
     python predict.py                      # pre-qualifying model (form features only)
+    python predict.py --race yas_marina    # pick the race: circuitId, round number or name ("abu dhabi")
     python predict.py --grid grid.txt      # post-qualifying: grid.txt lists driverIds in grid order, one per line
     python predict.py --backtest           # walk-forward evaluation on 2025-2026 races
     python predict.py --quali              # Saturday qualifying order (pole / top-3 probabilities)
@@ -21,8 +22,9 @@ from sklearn.linear_model import Ridge
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from races import resolve_race
+
 DATA = Path(__file__).parent / "data"
-TARGET_SEASON, TARGET_ROUND, TARGET_CIRCUIT = 2026, 22, "losail"
 N_SIMS = 20_000
 FORM_FEATURES = [
     "drv_form5", "drv_quali5", "team_form5", "team_quali5",
@@ -32,22 +34,24 @@ FORM_FEATURES = [
 GRID_FEATURES = FORM_FEATURES + ["quali_pos"]
 
 
-def load():
+def load(race):
     res = pd.read_csv(DATA / "results.csv")
     q = pd.read_csv(DATA / "qualifying.csv")
     df = res.merge(q, on=["season", "round", "driver"], how="left")
     df["dnf"] = ~df.status.str.match(r"^(Finished|\+\d+ Laps?|Lapped)$")
     df["race_idx"] = df.season * 100 + df["round"]
+    # Only data from before the target race, so past races can be re-predicted without leakage
+    df = df[df.race_idx < race.race_idx]
     return df.sort_values(["race_idx", "position"]).reset_index(drop=True)
 
 
-def append_target_race(df, grid=None):
+def append_target_race(df, race, grid=None):
     """Add placeholder rows for the target race using the latest race's entry list."""
     last = df[df.race_idx == df.race_idx.max()]
     target = last[["driver", "driver_name", "team", "team_name"]].copy()
-    target["season"], target["round"] = TARGET_SEASON, TARGET_ROUND
-    target["circuit"], target["race"] = TARGET_CIRCUIT, "Qatar Grand Prix"
-    target["race_idx"] = TARGET_SEASON * 100 + TARGET_ROUND
+    target["season"], target["round"] = race.season, race.round
+    target["circuit"], target["race"] = race.circuit, race.name
+    target["race_idx"] = race.race_idx
     target["quali_pos"] = np.nan
     if grid:
         order = {d: i + 1 for i, d in enumerate(grid)}
@@ -167,7 +171,9 @@ def main():
     ap.add_argument("--grid", type=Path, help="file with driverIds in grid order")
     ap.add_argument("--backtest", action="store_true")
     ap.add_argument("--quali", action="store_true", help="predict qualifying order instead of the race")
+    ap.add_argument("--race", help="circuitId (yas_marina), round number or race name; default: next race")
     args = ap.parse_args()
+    race = resolve_race(args.race)
 
     grid = None
     if args.grid:
@@ -179,7 +185,7 @@ def main():
     label = "qualifying" if args.quali else "post-qualifying" if grid else "pre-qualifying"
     out_name = "quali" if args.quali else "postquali" if grid else "prequali"
 
-    df = build_features(append_target_race(load(), grid))
+    df = build_features(append_target_race(load(race), race, grid))
     hist = df[df[target_col].notna()]
 
     bt, residuals = backtest(hist, features, target_col)
@@ -188,7 +194,7 @@ def main():
 
     train = hist[hist.drv_form5.notna()]
     model = make_model().fit(train[features], train[target_col], sample_weight=sample_weights(train))
-    target = df[df.race_idx == TARGET_SEASON * 100 + TARGET_ROUND].copy()
+    target = df[df.race_idx == race.race_idx].copy()
     target["pred"] = model.predict(target[features])
 
     # Only use 2026 residuals for noise: they reflect this season's unpredictability
@@ -208,7 +214,7 @@ def main():
         out = target.sort_values("exp_pos").reset_index(drop=True)
         out.index += 1
 
-    print(f"\n2026 Qatar Grand Prix — {label} prediction ({N_SIMS:,} simulations)\n")
+    print(f"\n{race.season} {race.name} (R{race.round}, {race.circuit}) — {label} prediction ({N_SIMS:,} simulations)\n")
     probs = ["pole", "front_row", "top3", "reach_q3"] if args.quali else ["win", "podium", "points"]
     cols = ["driver_name", "team_name"] + (["quali_pos"] if grid else []) + ["exp_pos"] + probs
     show = out[cols].copy()
@@ -216,7 +222,7 @@ def main():
     for c in probs:
         show[c] = (show[c] * 100).round(1).astype(str) + "%"
     print(show.to_string())
-    out.to_csv(Path(__file__).parent / f"prediction_{out_name}.csv")
+    out.to_csv(Path(__file__).parent / f"prediction_{race.circuit}_{out_name}.csv")
 
 
 if __name__ == "__main__":
